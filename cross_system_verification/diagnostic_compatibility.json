@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "mapping_name": "CBM-HAM10000-direct-diagnostic-compatibility",
+  "shared_classes": [
+    "BCC",
+    "Nevus",
+    "Melanoma"
+  ],
+  "direct_mappings": {
+    "BCC": "BCC",
+    "Nevus": "NV",
+    "Melanoma": "MEL"
+  },
+  "unmatched": {
+    "cbm_classes": {
+      "Miscellaneous": ["AKIEC", "VASC", "DF"],
+      "SK": ["BKL"]
+    },
+    "auditor_classes": {
+      "AKIEC": ["Miscellaneous"],
+      "VASC": ["Miscellaneous"],
+      "DF": ["Miscellaneous"],
+      "BKL": ["SK"]
+    }
+  },
+  "restrictions": [
+    "No unmatched category is treated as a direct equivalent.",
+    "BKL and SK are not one-to-one mapped.",
+    "The shared conditional distribution excludes probability mass outside BCC, Nevus, and Melanoma.",
+    "This mapping is analytical and does not establish clinical diagnostic equivalence."
+  ]
+}

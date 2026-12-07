@@ -1,0 +1,27 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+Thumbs.db
+.streamlit/secrets.toml
+.vscode/
+
+# Local datasets and generated run artifacts
+/data/
+/outputs/
+/results/
+/logs/
+/checkpoints/
+/Images/
+/graph/*.png
+
+# Trained model weights and generated caches
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.keras
+**/__pycache__/

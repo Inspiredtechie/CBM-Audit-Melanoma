@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "model_version": "derm7pt-cbm-v1.0.0",
+  "architecture": {
+    "concept_backbone": "ResNet-18",
+    "concept_heads": "Seven ordered Dropout(0.25) + Linear(512,K) heads",
+    "concept_count": 7,
+    "concept_probability_dimensions": {
+      "pigment_network": 3,
+      "streaks": 3,
+      "pigmentation": 3,
+      "regression_structures": 2,
+      "dots_and_globules": 3,
+      "blue_whitish_veil": 2,
+      "vascular_structures": 3
+    },
+    "concept_probability_dimension_total": 19,
+    "diagnosis_head": "Linear(19,128) -> ReLU -> Dropout(0.3) -> Linear(128,5)",
+    "diagnosis_class_count": 5
+  },
+  "preprocessing": {
+    "input_modality": "dermoscopic",
+    "accepted_formats": [
+      "JPEG",
+      "PNG",
+      "WEBP"
+    ],
+    "minimum_image_side": 64,
+    "maximum_image_side": 12000,
+    "maximum_image_pixels": 40000000,
+    "maximum_encoded_bytes": 20971520,
+    "color_mode": "RGB",
+    "resize": [
+      224,
+      224
+    ],
+    "resize_interpolation": "Pillow/torchvision default bilinear",
+    "normalization_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "normalization_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "exif_orientation_applied": false
+  },
+  "concept_order": [
+    "pigment_network",
+    "streaks",
+    "pigmentation",
+    "regression_structures",
+    "dots_and_globules",
+    "blue_whitish_veil",
+    "vascular_structures"
+  ],
+  "concept_mappings": {
+    "pigment_network": {
+      "0": "absent",
+      "1": "typical",
+      "2": "atypical"
+    },
+    "streaks": {
+      "0": "absent",
+      "1": "regular",
+      "2": "irregular"
+    },
+    "pigmentation": {
+      "0": "absent",
+      "1": "regular",
+      "2": "irregular"
+    },
+    "regression_structures": {
+      "0": "absent",
+      "1": "present"
+    },
+    "dots_and_globules": {
+      "0": "absent",
+      "1": "regular",
+      "2": "irregular"
+    },
+    "blue_whitish_veil": {
+      "0": "absent",
+      "1": "present"
+    },
+    "vascular_structures": {
+      "0": "absent",
+      "1": "regular",
+      "2": "irregular"
+    }
+  },
+  "diagnosis_order": [
+    "BCC",
+    "Nevus",
+    "Melanoma",
+    "Miscellaneous",
+    "SK"
+  ],
+  "checkpoints": {
+    "concept_predictor": {
+      "path": "checkpoints/concept_predictor.pth",
+      "sha256": "0ce4b6f1115b54edf445afb58ce96d3fbf55266984a42da6aa341ec6975e9a11",
+      "selected_epoch": 14,
+      "seed": 42
+    },
+    "diagnosis_head": {
+      "path": "checkpoints/diagnosis_head.pth",
+      "sha256": "5cc2b7da81c32de850cce95e9442e9700bd7d1b00a193a0437f206d1a2d6a310",
+      "selected_epoch": 6,
+      "seed": 42,
+      "concept_predictor_sha256": "0ce4b6f1115b54edf445afb58ce96d3fbf55266984a42da6aa341ec6975e9a11"
+    }
+  },
+  "training": {
+    "dataset": "Derm7pt",
+    "split_sizes": {
+      "train": 413,
+      "validation": 203,
+      "historical_test": 395
+    },
+    "seed": 42,
+    "concept_checkpoint_selection_metric": "mean validation macro-F1 across seven concepts",
+    "concept_best_validation_mean_macro_f1": 0.5942797275926751,
+    "concept_optimizer": "AdamW",
+    "concept_batch_size": 32,
+    "concept_max_epochs": 30,
+    "concept_early_stopping_patience": 7,
+    "concept_learning_rates": {
+      "backbone": 0.00001,
+      "heads": 0.001
+    },
+    "weight_decay": 0.0001,
+    "diagnosis_optimizer": "AdamW",
+    "diagnosis_learning_rate": 0.001,
+    "diagnosis_batch_size": 32,
+    "diagnosis_max_epochs": 100,
+    "diagnosis_early_stopping_patience": 12,
+    "diagnosis_selection_metric": "validation macro-F1",
+    "diagnosis_best_validation_macro_f1": 0.4595043052185909,
+    "diagnosis_training_features_are_in_sample": true,
+    "feature_protocol": "One frozen selected concept checkpoint generates the 19D softmax features used to train, validate, and infer."
+  },
+  "device": {
+    "default": "auto",
+    "supported": [
+      "cpu",
+      "cuda"
+    ],
+    "cuda_unavailable_behavior": "Explicit CUDA requests fail clearly; auto selects CPU."
+  },
+  "dependencies": {
+    "tested": {
+      "python": "3.13.5",
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "pillow": "11.1.0",
+      "numpy": "2.1.3"
+    },
+    "training_runtime_as_recorded": {
+      "python": "3.12.13 (recorded in alignment report; omitted from run JSON)",
+      "torch": "2.11.0+cpu",
+      "torchvision": "0.26.0+cpu",
+      "pillow": "12.2.0",
+      "numpy": "1.26.4",
+      "pandas": "3.0.2",
+      "scikit_learn": "1.8.0"
+    }
+  },
+  "evaluation": {
+    "report": "../docs/FINAL_MODEL_PERFORMANCE_REPORT.md",
+    "test_partition_historical_exposure": "Unknown; cannot claim an untouched independent holdout.",
+    "patient_level_independence": "Not verified."
+  }
+}
